@@ -1,0 +1,11 @@
+Version 2.1.0 local validation, 2026-10-22
+
+25 automated tests passed in 11.208 seconds on Python 3.12.14.
+
+Six bulk-interface checks: CSV plan via the actual CLI with 31 datasets; reuse of an unchanged plan and rejection of changed settings; Cartesian sweep across two analyses; legacy single-dial campaign import; no-CV/intra-model v4 import with data/physics/Poisson controls; prepared data-directory import and disabled table rows; controller stop-on-failure and smoke-only resume protection. Some checks cover several related behaviors within one test method.
+
+The 19 backend checks cover generated job execution using fake PROfit/MPI/PBS, paired profiles, bounded smoke and nominal FC, registered BIND naming, result/input integrity, queue limits, submission order, duplicate/ambiguous claims, resume, ignored data, malformed products and failed/nonfinite toy rows.
+
+Both source launchers passed Python 3.6 grammar checks. CSV examples were parsed for column consistency.
+
+These are local launcher tests with explicit mocks and file markers. No Aurora jobs were submitted by these checks. They do not establish that the new bulk controller or corrected BIND injection has passed native Aurora execution.

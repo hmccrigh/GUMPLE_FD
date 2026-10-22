@@ -1,0 +1,54 @@
+{
+  "retrieved_on": "2026-10-22",
+  "scope": "Latest available saved artifacts and campaign context; live Aurora files could not be inspected from this session.",
+  "sources": [
+    {
+      "filename": "gump_r24_3_setup.py",
+      "source_date": "2026-10-13",
+      "sha256": "90ce4b6f3835b0339186f4810204e85a449531f7b10fa6b605e5a718e4b79b94",
+      "role": "latest saved wrapper; includes per-user retry patch"
+    },
+    {
+      "filename": "gump24_precompiled_setup.py",
+      "source_date": "2026-10-14",
+      "sha256": "4414ffb60c95d54246b8b2407aa6d57fda98fd08d9c0d06df115a4bd329c45b5",
+      "role": "latest saved version; nominal FC-first sequence"
+    },
+    {
+      "filename": "gump24_build_shared_profit.py",
+      "source_date": "2026-10-14",
+      "sha256": "36dd4599e6757d999bd23e952e9d8a2e4a2d52eb72de0ce73e534bb1fbadfe0b",
+      "role": "latest saved version; pinned source/runtime build fixes"
+    },
+    {
+      "filename": "gump_study_workflow_v1.zip",
+      "source_date": "2026-10-16",
+      "sha256": "90016f7bfef2adaea940ce9253abd76a9b56f77bf6a66d8e5da2f3d9a4a1671b",
+      "role": "configurable profile workflow, no new FC ensembles"
+    },
+    {
+      "filename": "nocv_intramodel_v4.zip",
+      "source_date": "2026-10-16",
+      "sha256": "f319e8c88ce7078c2c5ef0f5b2a851c88bcbc72ef1dc5e26d573dee26128f7bd",
+      "role": "latest recovered no-CV/intra-model launcher"
+    },
+    {
+      "filename": "horn_workbench_aurora.zip",
+      "source_date": "2026-10-19",
+      "sha256": "96560da6a593d4ec4aa694c26749b0084ade5bfecbc2df60b6dfc19bab4cf0c9",
+      "role": "latest recovered horn launcher; native profiles failure unresolved in retrieved context"
+    }
+  ],
+  "native_corrections": [
+    {
+      "version": "2.0.1",
+      "date": "2026-10-22",
+      "job_id": "8954005",
+      "registered_identifier": "BIND",
+      "rejected_identifier": "multisigma_BIND",
+      "corrected_native_rerun": "pending"
+    }
+  ],
+  "release": "2.1.0",
+  "bulk_native_status": "pending; local mocks passed; no native jobs submitted from this session"
+}
