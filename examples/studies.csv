@@ -1,5 +1,0 @@
-study,analysis,xml,inject,exclude
-nominal,GUMP,/path/to/GUMP/nominal.xml,,
-bind_plus,GUMP,,BIND=1,
-nominal,GUMPLE,/path/to/GUMPLE/nominal.xml,,
-bind_plus,GUMPLE,,BIND=1,

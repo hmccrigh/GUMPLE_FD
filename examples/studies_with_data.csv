@@ -1,6 +1,0 @@
-study,xml,inject,exclude,data_xml,physics,poisson,seed
-nominal,/path/to/nominal.xml,,,,,,
-bind_plus,,BIND=1,,,,,
-poisson,,,,,,yes,110
-signal,,,,,dmsq=1;sinsq2thmm=0.01,,
-weighted_data,,,,/path/to/prepared_data.xml,,,
