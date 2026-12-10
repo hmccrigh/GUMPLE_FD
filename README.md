@@ -1,79 +1,60 @@
-# gump campaigns on aurora
+--analysis GUSPIMPLE or --analysis GUMPLE, with --xml PATH to run either xml
 
-- put your studies in one CSV. one command checks the inputs, runs a small smoke, then feeds the whole campaign to PBS.
-- each study gets a no-osc + osc profile pair. add `--fc` if you also want nominal FC.
-- no per-study launch commands, JSON setup, manual job scripts, or `nohup` needed. Python 3.6+, no pip install.
+to do a quick test rather than all FDs: 	
+--studies test runs nominal and Asymmetric MEC, each with and without oscillations
 
-**start here**
+to run full campaign:
+--studies full runs the existing study catalogue and audits the weights against the selected XML
 
-- unzip the package on Aurora and go into `gump_campaign_launcher`.
-- make a `studies.csv`. add as many rows as you need; paths are relative to the CSV unless absolute:
+FC stats runs:
+--fc-toys 1000 or --fc-toys 10000 per mode, for both syst-only and stat+syst
 
-```csv
-study,xml,inject,exclude
-nominal,/path/to/nominal.xml,,
-bind_plus,,BIND=1,
-my_shift,/path/to/my_shift.xml,FD_MyShift=1,FD_MyShift
-```
+note about the defaults:
+- nominal and internal-dial studies (ex, intra model) share the nominal cache
+- external_weights.xml is the mega xml for the external applied weights, shared by the rest of the studies
+- each profile uses -200 on its own node, with one MPI rank per node
+- default profile time is 20min
+- for first time on a new xml, i would recommend --profile-walltime dynamic, which builds the external cache on one node while the other builds the nomial cache and runs both nominals fits, and then requests 1.5 x nominal osc fit time + 2 minutes for the rest of the profiles
+- override default walltimes with --process-walltime, --profile-walltime, or --fc-walltime
+- it makes the studies from the xml, but the defaults can be overridden with a csv of inputs (see example below)
 
-- blank `xml` means use nominal. physical nuisances stay free; put an artificial fake-data dial in `exclude` when it should not be fitted. `FD_MyShift` is a placeholder for a dial already defined in your study XML.
-- launch the lot:
+12/5 run times:
+guspimple FC 1000 toys: ~17 min each, so 2hr 50 min -ish for 10,000
+gumple 10,000 toys: ~38 min
+guspimple profile: ~10 min
 
-```bash
-python3 gump.py run /path/to/studies.csv --out "/flare/neutrinoGPU/$USER/my_studies"
-```
 
-- that's it. it prepares everything, starts a detached controller, runs the smoke, and submits production if smoke passes. it prints the log and status commands. you can log out.
-- **only want the small check?** use `smoke` instead of `run`. it stops after at most **two studies from the first analysis**: nominal + the first variation, two profile fits each. no FC unless you add `--fc`; then smoke adds just **three toys in one mode**.
-- **want to inspect the full list first?** use `plan` instead of `run`. it submits nothing. run the same command with `run` when ready.
+recommended set up format example:
+module load frameworks
+py=/flare/neutrinoGPU/hmccrigh/horn_workbench_python_modern/bin/python
+launcher="$HOME/run_guspimple_v11_fd.py"
+base=/flare/neutrinoGPU/hmccrigh_shared/spimple_time_testing
+xml=/flare/neutrinoGPU/SBN_PROfit/sbn-joint-merge/v11/combined_gumple_spine_v11_correlated.xml
 
-**already have a campaign like this?**
 
-- point it at the prepared campaign folder instead of writing another table:
+example test run with 1,000 toys:
+test_out="$base/guspimple_v11_test_$(date +%Y%m%d_%H%M%S)"
 
-```bash
-python3 gump.py run /path/to/old_campaign --out "/flare/neutrinoGPU/$USER/new_studies"
-```
+"$py" "$launcher" prepare --analysis GUSPIMPLE --xml "$xml" \
+  --studies test --fc-toys 1000 --out "$test_out" &&
+"$py" -u "$launcher" start --out "$test_out" --account 17979
 
-- it imports the ready XMLs and study definitions into a fresh campaign. supported layouts include the legacy `studies.json` campaigns, no-CV/intra-model v4, the configurable workflow, and this launcher. old results are left alone. `--fc` is still opt-in.
 
-**a billion combinations**
 
-- write the axes once. e.g. three independent ±1 choices:
+example full campaign with 10,000 toys:
+full_out="$base/guspimple_v11_full_$(date +%Y%m%d_%H%M%S)"
 
-```csv
-axis,dials,values,exclude
-cpi,FD_CPI,-1;1,yes
-fsi,FD_FSI,-1;1,yes
-reint,FD_Reint,-1;1,yes
-```
+"$py" "$launcher" prepare --analysis GUSPIMPLE --xml "$xml" \
+  --studies full --fc-toys 10000 --out "$full_out" &&
+"$py" -u "$launcher" start --out "$full_out" --account 17979
 
-- generate all eight combinations, plus nominal. replace the placeholder dial names with yours; the study XML must already define all three:
+then plot:
+bash "$HOME/plot_stuff.sh" --campaign "$run" --share --out "$out"
 
-```bash
-python3 gump.py sweep axes.csv --nominal GUMP=/path/to/nominal.xml --study-xml GUMP=/path/to/all_three_dials.xml --out studies.csv
-python3 gump.py run studies.csv --out "/flare/neutrinoGPU/$USER/combinations"
-```
+to override with new csv of studies:
+"$py" "$HOME/run_guspimple_v11_fd.py" prepare \
+  --analysis GUSPIMPLE --xml "$xml" \
+  --studies-csv "$HOME/default_studies.csv" \
+  --fc-toys 10000 --out "$out"
 
-- repeat `--nominal` / `--study-xml` for GUMPLE too. an axis can shift a group of dials together: separate their names with semicolons. `exclude=yes` removes those injected dials from the fit; use `no` for physical nuisances you want the fit to absorb.
-
-**the few useful options**
-
-- `--fc`: nominal ensembles only, default 10,000 toys each, submitted stat+syst → stat-only → syst-only ahead of profiles. `--toys N` changes the production count; repeat `--fc-mode` to select modes.
-- `--binary /path/to/PROfit --runtime /path/to/setup.sh --account your_allocation`: override the shared build/runtime and allocation defaults.
-- GUMP is the default analysis for a table. add an `analysis` column for GUMPLE/both, with a nominal row for each.
-- already have a folder of prepared data XMLs? use `run --data-dir /path/to/data_xmls --nominal GUMP=/path/to/fit.xml --out /path/to/output`. every XML in that folder becomes a study; no rows to type.
-- `python3 campaign.py dials /path/to/study.xml` lists enabled spline identifiers and labels. identifiers come from XML text/name; `Bind` resolves to `BIND` in the r25 XML.
-
-**check / restart**
-
-```bash
-python3 gump.py status /path/to/output
-python3 gump.py resume /path/to/output
-```
-
-- `status` shows smoke, failures, profile progress and FC, and updates `results.csv`. `resume` restarts the background feeder and skips active/completed work.
-- the feeder counts all your jobs toward Aurora's five-job limit and retries the PBS per-user-limit rejection.
-- output folder: `launch.log` for the controller, `studies.csv` for the expanded list, `commands.json` for exact PROfit calls, and `work/results/` for products.
-- use a new output folder when changing definitions/settings. a failed or ambiguous submission is never silently turned into a duplicate.
-- more table examples and restart details: [DETAILS.md](DETAILS.md). source fixes and actual validation limits: [PATCHES.md](PATCHES.md), [VALIDATION.md](VALIDATION.md).
+"$py" -u "$HOME/run_guspimple_v11_fd.py" start --out "$out" --account 17979
